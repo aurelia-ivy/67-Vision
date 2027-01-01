@@ -1,4 +1,5 @@
 import { icon, brandMark, stickerSource } from './icons.js'
+import { landingMarkup } from './landing.js'
 
 const $ = selector => document.querySelector(selector)
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -45,9 +46,11 @@ let toastTimer
 let modalAction = null
 
 $('#app').innerHTML = `
+  ${landingMarkup}
+  <div id="studio-page" hidden>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand">${brandMark}<span>pixelboard<span class="brand-period">.</span></span></div>
+      <a class="brand" href="#home" title="Back to start">${brandMark}<span>67 Vision</span></a>
       <span class="header-divider"></span>
       <span class="header-location"><span class="location-dot"></span> Studio</span>
       <div class="header-actions">
@@ -96,12 +99,23 @@ $('#app').innerHTML = `
         <div id="tile-tools" class="tile-tools" hidden></div>
       </section>
     </section>
-    <footer class="page-footer"><span>PIXELBOARD STUDIO</span><span>Made for your next big idea <b>✦</b></span></footer>
+    <footer class="page-footer"><span>67 VISION STUDIO</span><span>Made for your next big idea <b>✦</b></span></footer>
   </main>
+  </div>
   <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
   <dialog id="dialog"><form method="dialog" id="dialog-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><input id="dialog-input" maxlength="60" /><div class="dialog-actions"><button class="button button-light" value="cancel">Cancel</button><button class="button button-dark" id="dialog-confirm" value="confirm">Confirm</button></div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 `
+
+function showPage() {
+  const studio = location.hash === '#studio'
+  $('#landing-page').hidden = studio
+  $('#studio-page').hidden = !studio
+  document.body.classList.toggle('on-landing', !studio)
+  window.scrollTo(0, 0)
+}
+window.addEventListener('hashchange', showPage)
+showPage()
 
 function toast(message) {
   $('#toast').textContent = message
@@ -342,6 +356,7 @@ function endDrag(e) {
 $('#board').addEventListener('pointerup', endDrag)
 $('#board').addEventListener('pointercancel', endDrag)
 document.addEventListener('keydown', e => {
+  if (location.hash !== '#studio') return
   if ($('#dialog').open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
     e.preventDefault(); historyMove(e.shiftKey ? 'redo' : 'undo')
