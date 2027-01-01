@@ -137,10 +137,8 @@ export class CreationTable {
       <div class="board-layer ${l.type} ${l.id === this.selected ? 'selected' : ''}" data-layer="${l.id}" tabindex="0" role="button"
         style="left:${l.x*100}%;top:${l.y*100}%;--angle:${l.angle || 0}deg;${l.type === 'sticker' ? `width:${l.size*100}%` : `font-size:${l.size*100}cqw;color:${esc(l.color)};font-family:${esc(fonts[l.font || 'pixel'][1])}`}"
         aria-label="${esc(l.type === 'sticker' ? stickers[l.kind] : l.text)}">
-        <div class="layer-box">
-          <div class="layer-content" style="transform:scaleX(${l.flipped ? -1 : 1})">
-            ${l.type === 'sticker' ? `<img src="${stickerSource(l.kind)}" alt="" draggable="false" />` : `<span>${esc(l.text)}</span>`}
-          </div>
+        <div class="layer-content">
+          ${l.type === 'sticker' ? `<img class="layer-art" style="transform:scaleX(${l.flipped ? -1 : 1})" src="${stickerSource(l.kind)}" alt="" draggable="false" />` : `<span class="layer-art" style="transform:scaleX(${l.flipped ? -1 : 1})">${esc(l.text)}</span>`}
           ${l.id === this.selected ? `
             <button class="layer-handle delete-handle" data-handle="delete" aria-label="Delete element">×</button>
             <button class="layer-handle resize-handle" data-handle="resize" aria-label="Resize element" title="Drag to resize"></button>
