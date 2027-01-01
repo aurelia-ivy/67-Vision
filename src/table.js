@@ -1,5 +1,6 @@
 import { icon, brandText, stickerSource } from './icons.js'
 import { slots, gridStyle, escapeHTML as esc } from './layouts.js'
+import { paperColors, journalPaperStyle, journalSlotStyle, journalPhotoContent, journalDecor, paintPaper, paintJournalPhoto, paintJournalDecor } from './journal.js'
 
 const stickers = { cat: 'Banana Cat', heart: 'Heart', sparkle: 'Sparkle', star: 'Star', flower: 'Flower' }
 const fonts = {
@@ -52,7 +53,7 @@ function drawMessage(ctx, content, layer) {
 export class CreationTable {
   constructor(root, layout, callbacks) {
     this.root = root; this.layout = layout; this.callbacks = callbacks
-    this.state = { photos: {}, layers: [], border: '#ffffff' }
+    this.state = { photos: {}, layers: [], border: layout.theme === 'journal' ? paperColors[layout.paper] : '#ffffff' }
     this.history = []; this.future = []; this.urls = new Set(); this.images = new Map()
     this.selected = null; this.pendingSlot = null; this.drag = null; this.destroyed = false
     const ratio = layout.ratio.split('/').map(Number).reduce((a,b) => a/b)
@@ -63,7 +64,7 @@ export class CreationTable {
         <div class="table-header-right"><span class="photo-count" id="photo-count"></span><button class="flow-button primary" data-action="save">${icon('download', 18)} Save</button></div>
       </header>
       <section class="table-workspace" aria-label="Creation table">
-        <div class="table-board" style="--board-ratio:${ratio};aspect-ratio:${layout.ratio};${gridStyle(layout)}"></div>
+        <div class="table-board" style="--board-ratio:${ratio};aspect-ratio:${layout.ratio};${gridStyle(layout)};${layout.theme === 'journal' ? journalPaperStyle(layout) : ''}"></div>
       </section>
       <div class="table-bottom"><div class="table-dock" id="table-dock"></div>
         <p class="table-hint">Click a photo space to add an image. Select an element to move, resize, or rotate it.</p></div>
@@ -121,12 +122,18 @@ export class CreationTable {
   render() {
     const total = slots(this.layout).length, count = Object.keys(this.state.photos).length
     this.board.style.setProperty('--board-frame', this.state.border)
-    this.board.innerHTML = (this.layout.theme === 'journal' ? `<div class="journal-masthead" aria-hidden="true"><span>67 VISION / FIELD NOTES</span><span>ISSUE 01</span></div>` : '') + slots(this.layout).map((slot, i) => {
+    const journal = this.layout.theme === 'journal'
+    this.board.innerHTML = slots(this.layout).map((slot, i) => {
       const src = this.state.photos[slot]
+      if (journal) {
+        const spec = this.layout.collage[i]
+        return `<button class="board-slot journal-slot" data-slot="${slot}" style="${journalSlotStyle(spec)};z-index:${i+1}" aria-label="${src ? 'Replace' : 'Add'} photo ${i+1}">
+          ${journalPhotoContent(src, i, spec[5])}</button>`
+      }
       return `<button class="board-slot" data-slot="${slot}" style="grid-area:${slot}" aria-label="${src ? 'Replace' : 'Add'} photo ${i+1}">
         ${src ? `<img src="${esc(src)}" alt="" draggable="false" />` : `<span class="slot-placeholder">${icon('plus', 22)}<small>Photo ${i+1}</small></span>`}
       </button>`
-    }).join('') + this.state.layers.map(l => `
+    }).join('') + (journal ? journalDecor(this.layout) : '') + this.state.layers.map(l => `
       <div class="board-layer ${l.type} ${l.id === this.selected ? 'selected' : ''}" data-layer="${l.id}" tabindex="0" role="button"
         style="left:${l.x*100}%;top:${l.y*100}%;--angle:${l.angle || 0}deg;${l.type === 'sticker' ? `width:${l.size*100}%` : `font-size:${l.size*100}cqw;color:${esc(l.color)};font-family:${esc(fonts[l.font || 'pixel'][1])}`}"
         aria-label="${esc(l.type === 'sticker' ? stickers[l.kind] : l.text)}">
@@ -341,17 +348,13 @@ export class CreationTable {
       canvas.width = 2400; canvas.height = Math.round(bounds.height*scale)
       const ctx = canvas.getContext('2d')
       ctx.fillStyle = this.state.border; ctx.fillRect(0, 0, canvas.width, canvas.height)
-      const masthead = this.board.querySelector('.journal-masthead')
-      if (masthead) {
-        for (const label of masthead.querySelectorAll('span')) {
-          const r = label.getBoundingClientRect(), style = getComputedStyle(label)
-          ctx.fillStyle = style.color
-          ctx.font = `${parseFloat(style.fontSize)*scale}px ${style.fontFamily}`
-          ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
-          ctx.fillText(label.textContent, (r.left-bounds.left)*scale, (r.top+r.height/2-bounds.top)*scale)
-        }
-      }
-      for (const el of this.board.querySelectorAll('.board-slot')) {
+      if (this.layout.theme === 'journal') {
+        await paintPaper(ctx, this.layout, canvas.width, canvas.height, loadImage)
+        slots(this.layout).forEach((slot, i) => {
+          paintJournalPhoto(ctx, this.layout.collage[i], i, canvas.width, canvas.height, this.images.get(this.state.photos[slot]), cover)
+        })
+        await paintJournalDecor(ctx, this.layout, canvas.width, canvas.height, loadImage)
+      } else for (const el of this.board.querySelectorAll('.board-slot')) {
         const r = el.getBoundingClientRect(), x = (r.left-bounds.left)*scale, y = (r.top-bounds.top)*scale
         const w = r.width*scale, h = r.height*scale, img = this.images.get(this.state.photos[el.dataset.slot])
         ctx.fillStyle = '#fafafa'; ctx.fillRect(x,y,w,h)

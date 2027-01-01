@@ -1,6 +1,7 @@
 import { landingMarkup, initLanding } from './landing.js'
 import { brandText, icon } from './icons.js'
 import { layouts, layoutGroups, slots, gridStyle } from './layouts.js'
+import { journalPreview } from './journal.js'
 import { CreationTable } from './table.js'
 
 const $ = selector => document.querySelector(selector)
@@ -77,7 +78,7 @@ function layoutPicker() {
     </div>
     ${table ? '<button class="flow-button light resume-table" data-resume>Resume current table →</button>' : ''}
     <div class="picker-grid">${layoutGroups[layoutPage].layouts.map(l => `<button class="picker-card ${layoutPage === 1 ? 'phone-card' : ''}" data-layout="${l.id}">
-      <span class="mini-grid ${l.theme === 'journal' ? 'journal-preview' : ''}" style="${gridStyle(l)}">${slots(l).map((s, i) => `<i style="grid-area:${s}" class="mini-tone-${i%3}"></i>`).join('')}</span>
+      ${l.theme === 'journal' ? journalPreview(l) : `<span class="mini-grid" style="${gridStyle(l)}">${slots(l).map((s, i) => `<i style="grid-area:${s}" class="mini-tone-${i%3}"></i>`).join('')}</span>`}
       <span class="picker-label"><strong>${l.name}</strong><small>${slots(l).length} photos</small></span>
     </button>`).join('')}</div>
     <nav class="layout-pagination" aria-label="Layout categories">

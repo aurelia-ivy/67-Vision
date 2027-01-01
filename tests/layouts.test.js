@@ -21,4 +21,12 @@ test('layout pages contain valid rectangular photo areas', () => {
   }
   assert.ok(layoutGroups[1].layouts.every(layout => layout.ratio === '9/16'))
   assert.ok(layoutGroups[2].layouts.every(layout => layout.theme === 'journal'))
+  for (const layout of layoutGroups[2].layouts) {
+    assert.equal(layout.collage.length, slots(layout).length)
+    assert.ok(layout.decor.length > 0)
+    for (const [x,y,w,h,angle,tape] of layout.collage) {
+      assert.ok(x > 0 && x < 1 && y > 0 && y < 1 && w > 0 && h > 0 && w <= 1 && h <= 1)
+      assert.ok(Number.isFinite(angle) && [0,1].includes(tape))
+    }
+  }
 })
