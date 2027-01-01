@@ -32,7 +32,7 @@ export const landingMarkup = `
       <div class="cat-ground">
         <img class="landing-cat" src="/assets/image/banana-cat.png" alt="Banana Cat standing on the road" />
       </div>
-      <a class="start-button" href="#studio">Start <span aria-hidden="true">→</span></a>
+      <a class="start-button" href="#checklist">Start <span aria-hidden="true">→</span></a>
     </div>
     <button class="fullscreen-button" type="button" aria-label="Enter full screen" title="Enter full screen">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>

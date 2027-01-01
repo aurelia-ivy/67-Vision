@@ -1,6 +1,6 @@
 # 67 Vision
 
-A browser-only vision board studio built with HTML, CSS, and JavaScript. No backend, database, accounts, or third-party runtime services are required.
+A browser-only vision board studio built with HTML, CSS, and JavaScript. The app has no backend, database, accounts, or analytics.
 
 ## Run locally
 
@@ -10,38 +10,33 @@ Requires Node.js 18 or newer.
 npm run dev
 ```
 
-Open http://localhost:5173. No dependency installation is needed.
+Open http://localhost:5173.
 
-## Build
+## Build and deploy
 
 ```sh
 npm run build
 npm run preview
 ```
 
-The production site is written to `dist/`.
+The production site is written to `dist/`. Import the GitHub repository into Vercel using the Other framework preset, `npm run build` as the build command, and `dist` as the output directory. The included `vercel.json` supplies these settings.
 
-## Deploy to Vercel
+## Studio flow
 
-Import the GitHub repository into Vercel. Use the Other framework preset, `npm run build` as the build command, and `dist` as the output directory. The included `vercel.json` supplies these settings.
+- Start from the landing page and complete the four-item preparation checklist.
+- Choose one of six layouts and confirm the required photo count.
+- Add photos to the table, adjust the frame color, and add movable stickers, notes, or text.
+- Save a PNG to the device. A print animation leads to the completion dialog.
+- Create another board or copy the website link to share. Sharing does not include the board.
 
-## Editor
-
-- The landing page features hanging pixel illustrations and a standing Banana Cat that gently follows the cursor. Select Start to open the editor. Select the 67 Vision logo to return.
-- Choose from six layouts and change the frame color or aspect ratio.
-- Select a tile to replace its artwork with a local image or restore the starter art.
-- Add pixel stickers, text, and notes. Drag elements to move them, or select one to edit its size and content.
-- Rename, undo, redo, reset, and export a high-resolution PNG.
-- The current board is saved in the browser's local storage. Uploaded images are resized before saving. Storage is device- and browser-specific, and clearing browser data removes the saved board.
+Photos and edits stay in browser memory for the current session. Refreshing or closing the page discards them. The app does not upload photos, persist boards, or track personal data. The hosting provider may process ordinary website requests under its own policies.
 
 ## Project files
 
-- `src/` contains the editor, styles, and icons.
-- `assets/image/` contains the transparent Banana Cat sprite, landing illustrations, and starter artwork.
+- `src/` contains the interface, editor, layouts, styles, and icons.
+- `assets/image/` contains the transparent Banana Cat sprite and landing illustrations.
 - `assets/67-pixel.ttf` is the bundled pixel typeface.
 - `scripts/create-art.mjs` regenerates the starter illustrations.
 - `scripts/create-landing-art.py` regenerates the landing art using Pillow.
 - `scripts/create-pixel-font.py` regenerates the font using fontTools.
 - `scripts/build.mjs` creates the static deployment.
-
-The Banana Cat sprite was extracted and cleaned from the supplied reference image after the built-in image generation service was unavailable.
