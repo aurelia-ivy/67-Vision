@@ -27,7 +27,7 @@ Import the GitHub repository into Vercel. Use the Other framework preset, `npm r
 
 ## Editor
 
-- The landing page features hanging pixel illustrations and an animated Banana Cat. Select Start to open the editor. Select the 67 Vision logo to return.
+- The landing page features hanging pixel illustrations and a standing Banana Cat that gently follows the cursor. Select Start to open the editor. Select the 67 Vision logo to return.
 - Choose from six layouts and change the frame color or aspect ratio.
 - Select a tile to replace its artwork with a local image or restore the starter art.
 - Add pixel stickers, text, and notes. Drag elements to move them, or select one to edit its size and content.
@@ -37,10 +37,10 @@ Import the GitHub repository into Vercel. Use the Other framework preset, `npm r
 ## Project files
 
 - `src/` contains the editor, styles, and icons.
-- `assets/image/` contains the transparent Banana Cat sprite, animated GIF, landing illustrations, and starter artwork.
+- `assets/image/` contains the transparent Banana Cat sprite, landing illustrations, and starter artwork.
 - `assets/67-pixel.ttf` is the bundled pixel typeface.
 - `scripts/create-art.mjs` regenerates the starter illustrations.
-- `scripts/create-landing-art.py` regenerates the landing art and GIF using Pillow.
+- `scripts/create-landing-art.py` regenerates the landing art using Pillow.
 - `scripts/create-pixel-font.py` regenerates the font using fontTools.
 - `scripts/build.mjs` creates the static deployment.
 

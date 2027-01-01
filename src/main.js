@@ -1,5 +1,5 @@
 import { icon, brandMark, stickerSource } from './icons.js'
-import { landingMarkup } from './landing.js'
+import { landingMarkup, initLanding } from './landing.js'
 
 const $ = selector => document.querySelector(selector)
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -114,6 +114,7 @@ function showPage() {
   document.body.classList.toggle('on-landing', !studio)
   window.scrollTo(0, 0)
 }
+initLanding()
 window.addEventListener('hashchange', showPage)
 showPage()
 

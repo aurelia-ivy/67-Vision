@@ -37,7 +37,7 @@ def sky_scene():
             edge = mask.filter(ImageFilter.MaxFilter(3))
             im.paste("#79afbc", mask=edge)
         im.paste(fill, mask=mask)
-    cloud([(233,143,20,25),(252,150,24,24),(210,166,25,27),(268,174,34,32),
+    cloud([(233,143,20,25),(252,150,24,24),(210,166,25,27),(268,174,34,32),(235,190,44,42),(235,211,70,26),
            (186,191,33,31),(294,193,39,34),(159,221,38,29),(325,224,42,27)], (128,226,363,254))
     for box in [(196,159,222,179),(251,157,277,178),(178,184,207,207),(276,184,309,207)]:
         d.arc(box, 205, 315, fill="#d0e7ed", width=2)
@@ -138,42 +138,3 @@ for name, bg, fn in [("desk","#efd8c4",desk),("lake","#a7d7df",lake),
                      ("garden","#b8dfe0",garden),("city","#dfb9c3",city)]:
     photo(name, bg, fn)
 
-def cat_gif():
-    src = Image.open(OUT / "banana-cat.png").convert("RGBA")
-    src = src.resize((src.width//16,src.height//16), Image.Resampling.NEAREST)
-    colors = [(0,0,0),(255,255,255),(240,209,118),(230,207,166),(154,123,92),
-              (132,99,84),(218,163,160),(97,71,62)]
-    # Index zero is transparent. A second black index preserves the eyes.
-    palette = [(0,0,0)] + colors
-    flat = [v for c in palette for v in c] + [0] * (768 - len(palette)*3)
-    base = Image.new("P", (23,33), 0); base.putpalette(flat)
-    for y in range(src.height):
-        for x in range(src.width):
-            r,g,b,a = src.getpixel((x,y))
-            if not a or (x < 3 and 19 <= y <= 24): continue
-            idx = min(range(len(colors)),key=lambda i:sum((v-w)**2 for v,w in zip((r,g,b),colors[i])))+1
-            base.putpixel((x+4,y+1),idx)
-    frames = []
-    # Paw rises to the head, rubs twice, then lowers.
-    motion = [(3,22),(3,19),(4,15),(6,11),(9,9),(12,9),(9,9),(12,9),
-              (9,9),(12,9),(9,9),(12,9),(9,9),(12,9),(9,9),(6,11),(4,15),(3,19),(3,22)]
-    for px,py in motion:
-        fr = base.copy(); d = ImageDraw.Draw(fr)
-        # Stepped arm with brown outline and cream center.
-        def segment(bx,by,ex,ey):
-            steps = max(abs(ex-bx),abs(ey-by),1)
-            return [(round(bx+(ex-bx)*i/steps),round(by+(ey-by)*i/steps)) for i in range(steps+1)]
-        if py < 15:
-            points = segment(7,20,4,15) + segment(4,15,px,py)
-        else:
-            points = segment(7,22,px,py)
-        for x,y in points: d.rectangle((x,y,x+2,y+2),fill=5)
-        for x,y in points: d.rectangle((x+1,y+1,x+1,y+1),fill=4)
-        d.rectangle((px-1,py-1,px+3,py+2),fill=5)
-        d.rectangle((px,py,px+2,py+1),fill=4)
-        frames.append(fr.resize((345,495),Image.Resampling.NEAREST))
-    frames[0].save(OUT / "banana-cat-scrub.gif",save_all=True,append_images=frames[1:],
-        duration=[280,70,70,70,110,110,110,110,110,110,110,110,110,110,110,70,70,70,280],
-        loop=0,transparency=0,disposal=2,optimize=False)
-
-cat_gif()
