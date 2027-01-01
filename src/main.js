@@ -1,5 +1,5 @@
 import { landingMarkup, initLanding } from './landing.js'
-import { brandText } from './icons.js'
+import { brandText, icon } from './icons.js'
 import { layouts, slots, gridStyle } from './layouts.js'
 import { CreationTable } from './table.js'
 
