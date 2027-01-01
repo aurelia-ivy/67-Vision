@@ -1,6 +1,6 @@
 import { landingMarkup, initLanding } from './landing.js'
 import { brandText, icon } from './icons.js'
-import { layouts, slots, gridStyle } from './layouts.js'
+import { layouts, layoutGroups, slots, gridStyle } from './layouts.js'
 import { CreationTable } from './table.js'
 
 const $ = selector => document.querySelector(selector)
@@ -34,6 +34,7 @@ let checked = [false, false, false, false]
 let chosen = null
 let table = null
 let currentPage = ''
+let layoutPage = 0
 let advanceTimer, toastTimer, shareTimer
 let resultURL = null
 let exporting = false
@@ -75,10 +76,15 @@ function layoutPicker() {
       <img class="layout-mascot" src="/assets/image/banana-cat.png" alt="" />
     </div>
     ${table ? '<button class="flow-button light resume-table" data-resume>Resume current table →</button>' : ''}
-    <div class="picker-grid">${layouts.map(l => `<button class="picker-card" data-layout="${l.id}">
-      <span class="mini-grid" style="${gridStyle(l)}">${slots(l).map((s, i) => `<i style="grid-area:${s}" class="mini-tone-${i%3}"></i>`).join('')}</span>
+    <div class="picker-grid">${layoutGroups[layoutPage].layouts.map(l => `<button class="picker-card ${layoutPage === 1 ? 'phone-card' : ''}" data-layout="${l.id}">
+      <span class="mini-grid ${l.theme === 'journal' ? 'journal-preview' : ''}" style="${gridStyle(l)}">${slots(l).map((s, i) => `<i style="grid-area:${s}" class="mini-tone-${i%3}"></i>`).join('')}</span>
       <span class="picker-label"><strong>${l.name}</strong><small>${slots(l).length} photos</small></span>
     </button>`).join('')}</div>
+    <nav class="layout-pagination" aria-label="Layout categories">
+      <button class="page-arrow" data-page="${layoutPage-1}" ${layoutPage === 0 ? 'disabled' : ''} aria-label="Previous layout page">←</button>
+      ${layoutGroups.map((group, i) => `<button class="page-tab" data-page="${i}" ${i === layoutPage ? 'aria-current="page"' : ''}>${i+1} · ${group.name}</button>`).join('')}
+      <button class="page-arrow" data-page="${layoutPage+1}" ${layoutPage === layoutGroups.length-1 ? 'disabled' : ''} aria-label="Next layout page">→</button>
+    </nav>
   </section>`
 }
 function showPage() {
@@ -130,6 +136,16 @@ function openMemo(id) {
   dialog.showModal()
 }
 $('#notebook-content').addEventListener('click', e => {
+  const page = e.target.closest('[data-page]')
+  if (page) {
+    const next = Number(page.dataset.page)
+    if (next >= 0 && next < layoutGroups.length && next !== layoutPage) {
+      layoutPage = next
+      $('#notebook-content').innerHTML = layoutPicker()
+      $(`.page-tab[data-page="${next}"]`).focus({ preventScroll: true })
+    }
+    return
+  }
   if (e.target.closest('[data-resume]')) { go('table'); return }
   const card = e.target.closest('[data-layout]')
   if (card) openMemo(card.dataset.layout)

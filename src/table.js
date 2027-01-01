@@ -70,6 +70,7 @@ export class CreationTable {
       <input type="file" class="photo-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
       <dialog class="tool-dialog memo-dialog" aria-label="Table tools"></dialog>`
     this.board = root.querySelector('.table-board')
+    this.board.classList.toggle('journal-board', layout.theme === 'journal')
     this.dialog = root.querySelector('.tool-dialog')
     this.dialog.addEventListener('click', e => {
       if (e.target !== this.dialog) return
@@ -120,7 +121,7 @@ export class CreationTable {
   render() {
     const total = slots(this.layout).length, count = Object.keys(this.state.photos).length
     this.board.style.setProperty('--board-frame', this.state.border)
-    this.board.innerHTML = slots(this.layout).map((slot, i) => {
+    this.board.innerHTML = (this.layout.theme === 'journal' ? `<div class="journal-masthead" aria-hidden="true"><span>67 VISION / FIELD NOTES</span><span>ISSUE 01</span></div>` : '') + slots(this.layout).map((slot, i) => {
       const src = this.state.photos[slot]
       return `<button class="board-slot" data-slot="${slot}" style="grid-area:${slot}" aria-label="${src ? 'Replace' : 'Add'} photo ${i+1}">
         ${src ? `<img src="${esc(src)}" alt="" draggable="false" />` : `<span class="slot-placeholder">${icon('plus', 22)}<small>Photo ${i+1}</small></span>`}
@@ -340,6 +341,16 @@ export class CreationTable {
       canvas.width = 2400; canvas.height = Math.round(bounds.height*scale)
       const ctx = canvas.getContext('2d')
       ctx.fillStyle = this.state.border; ctx.fillRect(0, 0, canvas.width, canvas.height)
+      const masthead = this.board.querySelector('.journal-masthead')
+      if (masthead) {
+        for (const label of masthead.querySelectorAll('span')) {
+          const r = label.getBoundingClientRect(), style = getComputedStyle(label)
+          ctx.fillStyle = style.color
+          ctx.font = `${parseFloat(style.fontSize)*scale}px ${style.fontFamily}`
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
+          ctx.fillText(label.textContent, (r.left-bounds.left)*scale, (r.top+r.height/2-bounds.top)*scale)
+        }
+      }
       for (const el of this.board.querySelectorAll('.board-slot')) {
         const r = el.getBoundingClientRect(), x = (r.left-bounds.left)*scale, y = (r.top-bounds.top)*scale
         const w = r.width*scale, h = r.height*scale, img = this.images.get(this.state.photos[el.dataset.slot])
