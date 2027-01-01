@@ -17,6 +17,8 @@ const paths = {
   move: '<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  flip: '<path d="M12 3v3m0 3v3m0 3v3m0 3v1M9 6 3 18h6zM15 6l6 12h-6z"/>',
+  rotate: '<path d="M4 11a8 8 0 1 1 3 7M4 4v7h7"/>',
 }
 export function icon(name, size = 18) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`
