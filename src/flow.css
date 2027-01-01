@@ -240,7 +240,7 @@
 .board-layer:active { cursor: grabbing; }
 .board-layer.sticker img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 #fff); }
 .board-layer.note, .board-layer.text {
-  width: max-content; max-width: 76%; white-space: pre-wrap; overflow-wrap: anywhere; text-align: center;
+  width: max-content; max-width: 76%; white-space: normal; overflow-wrap: anywhere; text-align: center;
 }
 .board-layer.note { background: #f5df98; padding: .45em .65em; box-shadow: 2px 3px 0 #68504055; }
 .board-layer.text { text-shadow: 0 1px 2px #fff9; }
@@ -255,9 +255,12 @@
 }
 .layer-content { position: relative; display: block; width: 100%; height: auto; }
 .layer-art { transform-origin: center; }
+.board-layer.note .layer-art, .board-layer.text .layer-art {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
 .board-layer.note, .board-layer.text { max-width: 76%; }
 .board-layer.note { background: transparent; padding: 0; box-shadow: none; }
-.board-layer.note .layer-content { background: #f9e4ec; padding: .45em .65em; box-shadow: 2px 3px 0 #68504055; }
+.board-layer.note .layer-content { background: #f9e4ec; padding: .25em .45em; box-shadow: 2px 3px 0 #68504055; }
 .layer-content span { display: block; }
 .board-layer.selected { outline: none; }
 .board-layer.selected .layer-content { outline: 2px dashed #99708a; outline-offset: 2px; }
