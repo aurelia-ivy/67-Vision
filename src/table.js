@@ -1,4 +1,4 @@
-import { icon, brandMark, stickerSource } from './icons.js'
+import { icon, brandText, stickerSource } from './icons.js'
 import { slots, gridStyle, escapeHTML as esc } from './layouts.js'
 
 const stickers = { cat: 'Banana Cat', heart: 'Heart', sparkle: 'Sparkle', star: 'Star', flower: 'Flower' }
@@ -41,14 +41,14 @@ function drawSpan(ctx, span, bounds, scale) {
 export class CreationTable {
   constructor(root, layout, callbacks) {
     this.root = root; this.layout = layout; this.callbacks = callbacks
-    this.state = { photos: {}, layers: [], border: '#87b6cb' }
+    this.state = { photos: {}, layers: [], border: '#e5c76e' }
     this.history = []; this.future = []; this.urls = new Set(); this.images = new Map()
     this.selected = null; this.pendingSlot = null; this.drag = null; this.destroyed = false
     const ratio = layout.ratio.split('/').map(Number).reduce((a,b) => a/b)
     root.innerHTML = `
       <header class="flow-header table-header">
         <div class="table-header-left"><button class="flow-back" data-action="back" aria-label="Back to layouts">${icon('undo', 18)} <span>Layouts</span></button>
-          <span class="header-rule"></span><a class="flow-brand" href="#home">${brandMark}<span>67 Vision</span></a></div>
+          <span class="header-rule"></span><a class="flow-brand" href="#home" aria-label="67 Vision, start page">${brandText}</a></div>
         <div class="table-header-right"><span class="photo-count" id="photo-count"></span><button class="flow-button primary" data-action="save">${icon('download', 18)} Save</button></div>
       </header>
       <section class="table-workspace" aria-label="Creation table">
@@ -57,7 +57,7 @@ export class CreationTable {
       <div class="table-bottom"><div class="table-dock" id="table-dock"></div>
         <p class="table-hint">Click a frame to add a photo. Drag stickers and notes to move them.</p></div>
       <input type="file" class="photo-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-      <dialog class="tool-dialog memo-dialog"></dialog>`
+      <dialog class="tool-dialog memo-dialog" aria-label="Table tools"></dialog>`
     this.board = root.querySelector('.table-board')
     this.dialog = root.querySelector('.tool-dialog')
     this.file = root.querySelector('.photo-input')
@@ -286,7 +286,7 @@ export class CreationTable {
       for (const el of this.board.querySelectorAll('.board-slot')) {
         const r = el.getBoundingClientRect(), x = (r.left-bounds.left)*scale, y = (r.top-bounds.top)*scale
         const w = r.width*scale, h = r.height*scale, img = this.images.get(this.state.photos[el.dataset.slot])
-        ctx.fillStyle = '#f6fbfd'; ctx.fillRect(x,y,w,h)
+        ctx.fillStyle = '#fffdf6'; ctx.fillRect(x,y,w,h)
         if (img) cover(ctx,img,x,y,w,h)
       }
       for (const el of this.board.querySelectorAll('.board-layer')) {

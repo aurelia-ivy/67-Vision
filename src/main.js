@@ -1,10 +1,10 @@
 import { landingMarkup, initLanding } from './landing.js'
-import { brandMark, icon } from './icons.js'
-import { layouts, slots, gridStyle, escapeHTML as esc } from './layouts.js'
+import { brandText } from './icons.js'
+import { layouts, slots, gridStyle } from './layouts.js'
 import { CreationTable } from './table.js'
 
 const $ = selector => document.querySelector(selector)
-const brand = `<a class="flow-brand" href="#home" aria-label="67 Vision, start page">${brandMark}<span>67 Vision</span></a>`
+const brand = `<a class="flow-brand" href="#home" aria-label="67 Vision, start page">${brandText}</a>`
 const checks = [
   ['Photos ready', 'I have at least 6 photos ready to add.'],
   ['No board storage', 'My photos and board stay in this session only.'],
@@ -16,7 +16,7 @@ $('#app').innerHTML = `
   <main id="notebook-page" class="notebook-page" hidden>
     <header class="flow-header">
       ${brand}
-      <div class="flow-header-right"><button class="flow-back" id="notebook-back" hidden>${icon('undo', 17)} Back</button><span class="step-indicator" id="step-indicator"></span></div>
+      <div class="flow-header-right"><span class="step-indicator" id="step-indicator"></span></div>
     </header>
     <div id="notebook-content" class="notebook-content"></div>
   </main>
@@ -34,7 +34,7 @@ let checked = [false, false, false, false]
 let chosen = null
 let table = null
 let currentPage = ''
-let advanceTimer, toastTimer
+let advanceTimer, toastTimer, shareTimer
 let resultURL = null
 let exporting = false
 
@@ -85,6 +85,10 @@ function showPage() {
   clearTimeout(advanceTimer)
   let page = location.hash.slice(1) || 'home'
   if (!['home','checklist','layouts','table'].includes(page)) page = 'home'
+  if (page === 'checklist' && ready()) {
+    history.replaceState(null, '', '#layouts')
+    page = 'layouts'
+  }
   if ((page === 'layouts' || page === 'table') && !ready()) { go('checklist'); return }
   if (page === 'table' && !table) { go('layouts'); return }
   currentPage = page
@@ -94,14 +98,12 @@ function showPage() {
   document.body.classList.toggle('on-landing', page === 'home')
   if (page === 'checklist' || page === 'layouts') {
     $('#step-indicator').textContent = page === 'checklist' ? 'Step 1 / 2' : 'Step 2 / 2'
-    $('#notebook-back').hidden = page !== 'layouts'
     $('#notebook-content').innerHTML = page === 'checklist' ? checklist() : layoutPicker()
   }
   window.scrollTo(0, 0)
 }
 window.addEventListener('hashchange', showPage)
 showPage()
-$('#notebook-back').addEventListener('click', () => go('checklist'))
 $('#notebook-content').addEventListener('change', e => {
   const input = e.target.closest('[data-check]')
   if (!input) return
@@ -109,7 +111,12 @@ $('#notebook-content').addEventListener('change', e => {
   input.closest('.check-card').classList.toggle('is-checked', input.checked)
   $('#check-progress').textContent = `${checked.filter(Boolean).length} / 4 checked`
   clearTimeout(advanceTimer)
-  if (ready()) advanceTimer = setTimeout(() => { if (currentPage === 'checklist' && ready()) go('layouts') }, 450)
+  if (ready()) advanceTimer = setTimeout(() => {
+    if (currentPage === 'checklist' && ready()) {
+      history.replaceState(null, '', '#layouts')
+      showPage()
+    }
+  }, 450)
 })
 function openMemo(id) {
   chosen = layouts.find(l => l.id === id)
@@ -163,7 +170,7 @@ async function finishExport(blob) {
     <div class="complete-actions"><button class="flow-button primary" data-result="another">Create another one</button>
     <button class="flow-button light" data-result="share">Share with others</button></div>
     <p class="share-help">Sharing copies the website link only.</p>
-    <p id="share-status" role="status" aria-live="polite"></p><input id="share-fallback" aria-label="Website link" readonly hidden /></div>`
+    <p id="share-status" class="dialog-toast" role="status" aria-live="polite"></p><input id="share-fallback" aria-label="Website link" readonly hidden /></div>`
   dialog.showModal()
   exporting = false
 }
@@ -178,7 +185,10 @@ $('#complete-dialog').addEventListener('click', async e => {
     const url = location.origin + location.pathname
     try {
       await navigator.clipboard.writeText(url)
-      $('#share-status').textContent = 'Website link copied!'
+      const status = $('#share-status')
+      status.textContent = 'Website link copied!'
+      clearTimeout(shareTimer)
+      shareTimer = setTimeout(() => { status.textContent = '' }, 3000)
       $('#share-fallback').hidden = true
     } catch {
       const field = $('#share-fallback')

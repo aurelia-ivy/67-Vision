@@ -32,3 +32,4 @@ export const stickerArt = {
   flower: svg(p('M12 1h8v4h4v4h5v5h3v7h-5v4h-5v5H11v-5H6v-4H1v-8h5V8h6z','#292a24') + p('M13 4h6v5h4v3h5v7h-5v4h-4v4h-6v-4H8v-4H4v-5h5V9h4z','#f8f3df') + p('M12 12h9v9h-9z','#e9bd3e')),
 }
 export const stickerSource = key => key === 'cat' ? '/assets/image/banana-cat.png' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(stickerArt[key])
+export const brandText = `<span class="flow-brand-text" aria-hidden="true"><span class="brand-outline">67 Vision</span>67 Vision</span>`
